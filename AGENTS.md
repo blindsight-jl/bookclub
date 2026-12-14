@@ -26,7 +26,7 @@ The site metadata in `_data/metadata.js` identifies the production site as `http
 - **Browser code:** Plain JavaScript ES modules and DOM APIs; no frontend framework and no browser bundler or transpiler.
 - **Backend services:** Supabase Auth and Postgres, accessed directly from the browser with the Supabase JavaScript client.
 - **Browser dependency loading:** `public/js/supabase-client.js` imports `https://esm.sh/@supabase/supabase-js@2`. The npm `@supabase/supabase-js` dependency is also present, but the browser modules do not import the npm copy.
-- **Styling:** Handwritten CSS with custom properties, a light/dark color scheme, responsive layouts, Google-hosted Bricolage Grotesque and DM Sans fonts, and system UI/monospace font stacks.
+- **Styling:** Handwritten CSS with custom properties, a user-selectable light/dark color scheme saved in `localStorage`, responsive layouts, Google-hosted Bricolage Grotesque and DM Sans fonts, and system UI/monospace font stacks. The initial theme follows the device preference until the user makes a choice.
 - **Node:** `.nvmrc` selects Node 20. `package.json` declares Node 18 or newer; prefer Node 20 for consistency with the repository.
 
 At build time, Eleventy reads `SUPABASE_URL` and `SUPABASE_ANON_KEY` through `_data/supabase.js`. `eleventy.config.js` imports `dotenv/config`, so a local `.env` can supply them. `_includes/layouts/base.njk` writes both values to `window.SUPABASE_URL` and `window.SUPABASE_ANON_KEY` in generated HTML.
@@ -76,7 +76,7 @@ Do not edit `_site/`; it is generated output and is gitignored. `node_modules/`,
 - `_data/metadata.js` — Site title, canonical base URL, language, description, and author.
 - `_data/supabase.js` — Build-time mapping of the two Supabase environment variables.
 - `_data/eleventyDataSchema.js` — Zod validation that `draft` is boolean when present.
-- `_includes/layouts/base.njk` — Global HTML shell, metadata, fonts, CSS/JS bundles, Supabase bootstrap values, authentication scripts, navigation, and footer.
+- `_includes/layouts/base.njk` — Global HTML shell, metadata, fonts, pre-paint theme bootstrap, CSS/JS bundles, Supabase bootstrap values, authentication scripts, navigation/theme toggle, and footer. `public/js/theme-toggle.js` persists the selected theme as `buchfreundis-theme` and follows system changes while no explicit choice is saved.
 - `_includes/layouts/home.njk` — Default thin wrapper around `base.njk`.
 - `_includes/layouts/post.njk` — Markdown post layout, syntax highlighting, post navigation, and optional rating/comment widgets for posts tagged `book`.
 - `_includes/postslist.njk` — Reusable list for Markdown posts.
@@ -167,6 +167,8 @@ Relevant manual coverage includes:
 - Rating creation and replacement, comment creation, own-comment deletion, and the home page's `general` discussion.
 - Profile username creation/update and its use in comments.
 - Static Markdown/tag pages when layouts, collections, navigation, or Eleventy configuration change.
+- Light/dark toggle state, system-preference defaults, saved-theme persistence, readable comments/forms/accent panels, and keyboard focus in both themes.
+- Mobile hero layout at 320px, 375px, 520px, and 720px, including the full bookshelf button and both signed-out/signed-in action rows.
 
 Avoid destructive verification against production data. Build success alone does not verify Supabase queries, browser authentication, CDN availability, or Row Level Security.
 
