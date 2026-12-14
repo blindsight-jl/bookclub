@@ -10,6 +10,9 @@
 	--color-yellow: #f8dc58;
 	--color-blue: #a9ddeb;
 	--color-cream: #fff9f2;
+	--color-rating: #a43b27;
+	--color-danger: #a62f3c;
+	--color-on-danger: #ffffff;
 	--background-color: #fff9f2;
 	--surface-color: #ffffff;
 	--surface-soft: #fce5eb;
@@ -28,20 +31,21 @@
 	color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--background-color: #241d25;
-		--surface-color: #302630;
-		--surface-soft: #3c2b37;
-		--text-color: #fff6f1;
-		--muted-color: #d2bdc7;
-		--line-color: #604756;
-		--text-color-link: #ffb2c7;
-		--text-color-link-active: #f8dc58;
-		--text-color-link-visited: #dba4ba;
-		--outline-color: #f6a6bc;
-		color-scheme: dark;
-	}
+:root[data-theme='dark'] {
+	--color-rating: #ff9a80;
+	--color-danger: #ff9fad;
+	--color-on-danger: #252128;
+	--background-color: #241d25;
+	--surface-color: #302630;
+	--surface-soft: #3c2b37;
+	--text-color: #fff6f1;
+	--muted-color: #d2bdc7;
+	--line-color: #604756;
+	--text-color-link: #ffb2c7;
+	--text-color-link-active: #f8dc58;
+	--text-color-link-visited: #dba4ba;
+	--outline-color: #f6a6bc;
+	color-scheme: dark;
 }
 
 * {
@@ -258,7 +262,8 @@ summary {
 }
 
 .nav-item a,
-.nav-logout {
+.nav-logout,
+.theme-toggle {
 	display: inline-flex;
 	align-items: center;
 	min-height: 38px;
@@ -271,7 +276,8 @@ summary {
 
 .nav-item a:hover,
 .nav-item a:active,
-.nav-logout:hover {
+.nav-logout:hover,
+.theme-toggle:hover {
 	background: var(--color-pink-light);
 	color: var(--color-ink);
 }
@@ -293,12 +299,18 @@ summary {
 	font-size: 0.82rem;
 }
 
-.nav-logout {
+.nav-logout,
+.theme-toggle {
 	border: 0;
 	background: transparent;
 	cursor: pointer;
 	font-size: 0.82rem;
 	font-weight: 700;
+}
+
+.theme-toggle[aria-pressed='true'] {
+	background: var(--color-yellow);
+	color: var(--color-ink);
 }
 
 .site-main {
@@ -732,7 +744,7 @@ main :first-child {
 }
 
 .book-card-stars {
-	color: #a43b27;
+	color: var(--color-rating);
 	font-size: 0.75rem;
 	letter-spacing: -0.05em;
 }
@@ -773,6 +785,17 @@ main :first-child {
 
 .discussion-section .comments-list {
 	max-width: 850px;
+}
+
+.discussion-section .comments-empty,
+.discussion-section .comments-loading,
+.discussion-section .comments-login-prompt {
+	color: #4e4147;
+}
+
+.discussion-section .comments-login-prompt a,
+.discussion-section .field label {
+	color: var(--color-ink);
 }
 
 .chapter-heading,
@@ -1099,6 +1122,7 @@ button.star:hover {
 .comment {
 	padding: 1rem 1.1rem;
 	background: var(--surface-color);
+	color: var(--text-color);
 	border: 1.5px solid var(--outline-color);
 	border-radius: 12px;
 }
@@ -1152,7 +1176,7 @@ button.star:hover {
 }
 
 .comment-delete:hover {
-	color: #b33;
+	color: var(--color-danger);
 }
 
 .book-detail {
@@ -1282,13 +1306,13 @@ button.star:hover {
 
 .btn-danger {
 	margin-top: 0.75rem;
-	color: #a62f3c;
-	border-color: #a62f3c;
+	color: var(--color-danger);
+	border-color: var(--color-danger);
 }
 
 .btn-danger:hover {
-	background: #a62f3c;
-	color: #fff;
+	background: var(--color-danger);
+	color: var(--color-on-danger);
 }
 
 .book-actions {
@@ -1841,7 +1865,8 @@ button.star:hover {
 	}
 
 	.nav-item a,
-	.nav-logout {
+	.nav-logout,
+	.theme-toggle {
 		min-height: 34px;
 		padding: 0.45rem 0.65rem;
 	}
@@ -1851,11 +1876,11 @@ button.star:hover {
 	}
 
 	.hero {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.hero-content {
-		padding: 2rem 1.5rem 0;
+		padding: 2rem 1.5rem;
 	}
 
 	.hero h1 {
@@ -1863,7 +1888,8 @@ button.star:hover {
 	}
 
 	.hero-art {
-		margin: -1rem auto -2rem;
+		width: 100%;
+		margin: 0 auto;
 		max-width: 430px;
 	}
 
@@ -1877,6 +1903,11 @@ button.star:hover {
 	}
 
 	.site-footer-inner {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.site-footer-links {
 		align-items: flex-start;
 		flex-direction: column;
 	}
@@ -1914,15 +1945,11 @@ button.star:hover {
 	}
 
 	.hero-content {
-		padding: 1.5rem 1.25rem 0;
+		padding: 1.5rem 1.25rem;
 	}
 
 	.hero h1 {
 		font-size: clamp(2.85rem, 15vw, 4.5rem);
-	}
-
-	.hero-art {
-		margin-top: -0.5rem;
 	}
 
 	.section-heading-row {
@@ -1965,8 +1992,12 @@ button.star:hover {
 	.discussion-section {
 		border-radius: 20px;
 	}
+}
 
-
+@media (max-width: 360px) {
+	.hero h1 {
+		font-size: clamp(2.5rem, 13.5vw, 3.2rem);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,6 +10,14 @@
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+		<script eleventy:ignore>
+			(() => {
+				let savedTheme;
+				try { savedTheme = localStorage.getItem('buchfreundis-theme'); } catch {}
+				const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				document.documentElement.dataset.theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : systemTheme;
+			})();
+		</script>
 		<style>{% include "css/index.css" %}</style>
 		<style>{% getBundle "css" %}</style>
 		<script type="module">{% include "node_modules/@zachleat/heading-anchors/heading-anchors.js" %}</script>
@@ -38,6 +46,7 @@
 					{%- for entry in collections.all | eleventyNavigation %}
 						<li class="nav-item"{% if entry.url == '/books-new/' %} data-requires-auth hidden{% endif %}><a href="{{ entry.url }}"{% if entry.url == page.url %} aria-current="page"{% endif %}>{{ entry.title }}</a></li>
 					{%- endfor %}
+						<li class="nav-item nav-item-theme"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">Dark mode</button></li>
 					</ul>
 				</nav>
 			</div>
@@ -60,6 +69,7 @@
 		</footer>
 
 		<!-- This page `{{ page.url }}` was built on {% currentBuildDate %} -->
+		<script type="module" src="/js/theme-toggle.js"></script>
 		<script type="module" src="{% getBundleFileUrl "js" %}"></script>
 		{%- if supabase.url %}
 		<script type="module" src="/js/auth.js"></script>
