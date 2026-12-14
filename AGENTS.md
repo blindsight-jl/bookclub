@@ -2,11 +2,12 @@
 
 ## Project overview
 
-TollerBuchClub V2 is a private book-club website built with Eleventy (11ty) and Supabase. It combines a statically generated site shell with browser-side JavaScript for authentication and data access. There is no application server, API layer, database migration directory, or server-side rendering runtime in this repository.
+TollerBuchClub V2 is a book-club website with a public read-only bookshelf and invite-only member participation, built with Eleventy (11ty) and Supabase. It combines a statically generated site shell with browser-side JavaScript for authentication and data access. There is no application server, API layer, database migration directory, or server-side rendering runtime in this repository.
 
 The main features are:
 
-- Email/password sign-in, password recovery, invite/password-setup handling, and logout.
+- Public reading of books, ratings, rankings, and comments.
+- Invite-only email/password sign-in, password recovery, invite/password-setup handling, and logout.
 - A home page featuring the latest read and up to four previous books.
 - A read-book archive grouped by month.
 - Book creation, editing, and deletion.
@@ -34,8 +35,8 @@ When `supabase.url` is nonempty, the base layout also loads the global authentic
 
 At runtime in the configured site:
 
-1. `public/js/auth-guard.js` initially leaves the document hidden, allows `/login/`, and redirects every other route without a Supabase session to `/login/`.
-2. `public/js/auth.js` adds the settings/display-name link and logout control for a signed-in user, or a login link otherwise.
+1. `public/js/auth-guard.js` initially leaves the document hidden, reveals public routes without requiring a session, and redirects signed-out visitors from `/books-new/` and `/settings/` to `/login/`.
+2. `public/js/auth.js` reveals member-only navigation/actions and adds the settings/display-name link and logout control for a signed-in user, or a login link otherwise.
 3. Page modules query or mutate Supabase tables directly and render the results into static container elements.
 4. Book detail pages use a single static route, `/book/?slug=<slug>`, rather than generating one page per database record.
 
@@ -125,7 +126,7 @@ Deleting a read book currently deletes only its `books` row. The confirmation te
 
 ## Supabase data contracts
 
-No SQL schema, policies, or migrations are stored here. The following fields are the contracts used by the current browser code; confirm constraints, defaults, and Row Level Security in the Supabase project before changing them.
+No SQL schema, policies, or migrations are stored here. The following fields are the contracts used by the current browser code; confirm constraints, defaults, and Row Level Security in the Supabase project before changing them. Public reading requires `SELECT` policies for both `anon` and `authenticated` roles on `books`, `ratings`, and `comments`; `profiles` and all mutations remain restricted to authenticated users according to their ownership/member rules. Public email sign-up must remain disabled in Supabase Auth so accounts are created only through admin invitations.
 
 - **`books`**: `id`, `slug`, `title`, `author`, `cover_url`, `genre`, `month_read`, `description`, `added_by`, and `created_at` are read or written. New slugs are lowercase, ASCII-normalized, hyphenated titles. The form maps database error `23505` to a duplicate-title message, so the implementation expects slug uniqueness. Month inputs are stored as the first day of the month (`YYYY-MM-01`). Optional text, URL, description, and month values are stored as `null` when empty. Rankings derive reading years from `month_read` and group undated books separately.
 - **`ratings`**: `book_slug`, `user_id`, and integer `rating` from 1 to 5. Ratings are keyed logically by book and user. Updating a rating on the book page currently deletes the user's existing row and inserts a replacement, with client-side rollback on failure. The quick-rating view inserts only ratings missing for the current user. Leaderboards use arithmetic member averages, then rating count and title as tie-breakers.
@@ -158,7 +159,8 @@ At minimum after a change:
 
 Relevant manual coverage includes:
 
-- Unauthenticated redirect to `/login/`, successful sign-in/logout, and password recovery.
+- Signed-out access to the home page, archive, rankings, book details, ratings, and existing comments; redirects to `/login/` only for `/books-new/` and `/settings/`.
+- Hidden member-only links and login prompts for visitors, plus successful invite/password setup, sign-in/logout, and password recovery.
 - Home and archive rendering, cover handling, month grouping, and average ratings.
 - Add, edit, open, and delete read-book flows using `/book/?slug=...`.
 - Yearly ranking averages, vote counts, tie-breaking, unrated/undated placement, quick-rating success/failure, progress updates, and the all-rated state.

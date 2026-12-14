@@ -36,7 +36,7 @@
 					<h2 class="visually-hidden">Top level navigation menu</h2>
 					<ul class="nav">
 					{%- for entry in collections.all | eleventyNavigation %}
-						<li class="nav-item"><a href="{{ entry.url }}"{% if entry.url == page.url %} aria-current="page"{% endif %}>{{ entry.title }}</a></li>
+						<li class="nav-item"{% if entry.url == '/books-new/' %} data-requires-auth hidden{% endif %}><a href="{{ entry.url }}"{% if entry.url == page.url %} aria-current="page"{% endif %}>{{ entry.title }}</a></li>
 					{%- endfor %}
 					</ul>
 				</nav>
@@ -52,7 +52,10 @@
 		<footer class="site-footer">
 			<div class="site-footer-inner">
 				<p><strong>Buchfreundis</strong> — good books, great company.</p>
-				<a href="/">Back to our bookshelf <span aria-hidden="true">↑</span></a>
+				<div class="site-footer-links">
+						<a href="/">Back to our bookshelf <span aria-hidden="true">↑</span></a>
+						<a href="https://www.instagram.com/buchfreundis/" target="_blank" rel="noopener noreferrer">@buchfreundis on Instagram <span aria-hidden="true">↗</span></a>
+					</div>
 			</div>
 		</footer>
 
