@@ -5,6 +5,10 @@ function displayName(session) {
 }
 
 function updateNav(session) {
+	document.querySelectorAll('[data-requires-auth]').forEach(el => {
+		el.hidden = !session;
+	});
+
 	const nav = document.querySelector('.nav');
 	if (!nav) return;
 
